@@ -1,6 +1,6 @@
 """Testes dos modelos Pydantic baseados na OpenAPI real do PNCP."""
 
-from datetime import date
+from datetime import date, datetime
 
 from pypncp.models import (
     Ata,
@@ -136,6 +136,114 @@ class TestContratacao:
         assert c.orgao_cnpj == "00394502000144"
         assert c.orgao_nome == "MGI"
         assert c.orgao_uf == "DF"
+        assert c.orgao_entidade is not None
+        assert c.orgao_entidade.poder_id is None
+        assert c.unidade_orgao is not None
+        assert c.unidade_orgao.nome_unidade == "Unidade Central"
+
+    def test_campos_completos_da_publicacao(self):
+        c = Contratacao(
+            anoCompra=2026,
+            sequencialCompra=10,
+            numeroCompra="010/2026",
+            objetoCompra="Serviços de manutenção",
+            dataInclusao="2026-08-28T18:12:00",
+            dataAtualizacao="2026-08-28T18:13:00",
+            dataEncerramentoProposta="2026-09-10T17:00:00",
+            modoDisputaId=1,
+            modoDisputaNome="Aberto",
+            tipoInstrumentoConvocatorioCodigo=1,
+            tipoInstrumentoConvocatorioNome="Edital",
+            situacaoCompraId=1,
+            situacaoCompraNome="Divulgada no PNCP",
+            amparoLegal={
+                "codigo": 2,
+                "nome": "Lei 14.133/2021",
+                "descricao": "Pregão",
+            },
+            fontesOrcamentarias=[
+                {
+                    "codigo": 1,
+                    "nome": "Tesouro",
+                    "descricao": "Recursos próprios",
+                    "dataInclusao": "2026-08-28T18:12:00",
+                }
+            ],
+            emendaParlamentar=False,
+            justificativaPresencial="Hipótese prevista em lei",
+            linkSistemaOrigem="https://compras.exemplo.gov.br/10",
+            linkProcessoEletronico="https://processo.exemplo.gov.br/10",
+            usuarioNome="Plataforma de compras",
+            orgaoSubRogado={
+                "cnpj": "11111111000111",
+                "razaoSocial": "Órgão sub-rogado",
+                "poderId": "E",
+                "esferaId": "E",
+            },
+            unidadeSubRogada={
+                "codigoUnidade": "123",
+                "nomeUnidade": "Unidade sub-rogada",
+                "ufSigla": "DF",
+            },
+        )
+
+        assert c.data_inclusao == datetime(2026, 8, 28, 18, 12)
+        assert c.data_atualizacao == datetime(2026, 8, 28, 18, 13)
+        assert c.data_encerramento_proposta == datetime(2026, 9, 10, 17)
+        assert c.modo_disputa_id == 1
+        assert c.tipo_instrumento_convocatorio_nome == "Edital"
+        assert c.situacao_compra_id == 1
+        assert c.amparo_legal is not None
+        assert c.amparo_legal.codigo == 2
+        assert c.fontes_orcamentarias[0].nome == "Tesouro"
+        assert c.orgao_sub_rogado is not None
+        assert c.orgao_sub_rogado.poder_id == "E"
+        assert c.unidade_sub_rogada is not None
+        assert c.unidade_sub_rogada.codigo_unidade == "123"
+        assert c.link_sistema_origem == "https://compras.exemplo.gov.br/10"
+        assert c.usuario_nome == "Plataforma de compras"
+
+    def test_situacao_compra_aceita_enum_textual_da_openapi(self):
+        c = Contratacao(
+            anoCompra=2026,
+            sequencialCompra=1,
+            numeroCompra="001/2026",
+            objetoCompra="X",
+            situacaoCompraId="2",
+        )
+        assert c.situacao_compra_id == 2
+
+    def test_amparo_legal_aceita_objeto_retornado_pela_api(self):
+        c = Contratacao(
+            anoCompra=2026,
+            sequencialCompra=1,
+            numeroCompra="001/2026",
+            objetoCompra="X",
+            amparoLegal={
+                "codigo": 1,
+                "nome": "Lei nº 14.133/2021",
+                "descricao": "Legislação aplicável",
+            },
+        )
+
+        assert c.amparo_legal is not None
+        assert c.amparo_legal.codigo == 1
+        assert c.amparo_legal.nome == "Lei nº 14.133/2021"
+        assert c.amparo_legal.descricao == "Legislação aplicável"
+
+    def test_campos_exclusivos_da_consulta_especifica(self):
+        c = Contratacao(
+            anoCompra=2026,
+            sequencialCompra=1,
+            numeroCompra="001/2026",
+            objetoCompra="X",
+            orcamentoSigilosoCodigo=2,
+            orcamentoSigilosoDescricao="Parcialmente sigiloso",
+            existeResultado=True,
+        )
+        assert c.orcamento_sigiloso_codigo == 2
+        assert c.orcamento_sigiloso_descricao == "Parcialmente sigiloso"
+        assert c.existe_resultado is True
 
     def test_repr(self):
         c = Contratacao(

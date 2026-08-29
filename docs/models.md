@@ -1,5 +1,34 @@
 # Modelos
 
+## Modelagem adicional das contratações
+
+Esta atualização amplia o modelo `Contratacao` para preservar campos presentes
+nas respostas oficiais do PNCP que anteriormente eram ignorados pelo Pydantic.
+Ela não altera os endpoints nem adiciona operações de escrita no PNCP.
+
+As mudanças estão distribuídas assim:
+
+- `src/pypncp/models.py`: declara os novos modelos e campos, com nomes Python em
+  `snake_case` e aliases correspondentes aos nomes JSON da API;
+- `tests/test_models.py`: verifica objetos aninhados, campos de publicação,
+  campos da consulta específica e variações de tipo observadas na API;
+- `docs/models.md`: registra os campos públicos disponíveis para quem utiliza a
+  biblioteca.
+
+### Compatibilidade com respostas reais
+
+- `amparoLegal` é um **objeto**, não um número. Antes não havia um campo
+  correspondente em `Contratacao`, portanto o valor era ignorado por
+  `extra="ignore"`. Agora ele é convertido para `AmparoLegal`, com `codigo`,
+  `nome` e `descricao`;
+- `fontesOrcamentarias` é uma lista de objetos `FonteOrcamentaria`;
+- `orgaoEntidade`, `unidadeOrgao`, `orgaoSubRogado` e `unidadeSubRogada` são
+  preservados como objetos tipados. Os atalhos antigos, como `orgao_cnpj` e
+  `orgao_nome`, continuam disponíveis;
+- `situacaoCompraId` aparece como texto enumerado na OpenAPI e como número em
+  respostas reais. O Pydantic aceita as duas representações e normaliza o valor
+  para `int`.
+
 ## Contrato
 
 | Campo | Tipo | Origem na API |
@@ -45,6 +74,49 @@
 | `srp` | `bool \| None` | `srp` |
 | `modalidade_id` | `int \| None` | `modalidadeId` |
 | `data_atualizacao_global` | `datetime \| None` | `dataAtualizacaoGlobal` |
+| `data_inclusao` | `datetime \| None` | `dataInclusao` |
+| `data_atualizacao` | `datetime \| None` | `dataAtualizacao` |
+| `data_encerramento_proposta` | `datetime \| None` | `dataEncerramentoProposta` |
+| `orgao_entidade` | `OrgaoEntidade \| None` | `orgaoEntidade` |
+| `unidade_orgao` | `UnidadeOrgao \| None` | `unidadeOrgao` |
+| `orgao_sub_rogado` | `OrgaoEntidade \| None` | `orgaoSubRogado` |
+| `unidade_sub_rogada` | `UnidadeOrgao \| None` | `unidadeSubRogada` |
+| `modo_disputa_id` | `int \| None` | `modoDisputaId` |
+| `modo_disputa_nome` | `str \| None` | `modoDisputaNome` |
+| `tipo_instrumento_convocatorio_codigo` | `int \| None` | `tipoInstrumentoConvocatorioCodigo` |
+| `tipo_instrumento_convocatorio_nome` | `str \| None` | `tipoInstrumentoConvocatorioNome` |
+| `situacao_compra_id` | `int \| None` | `situacaoCompraId` |
+| `situacao_compra_nome` | `str \| None` | `situacaoCompraNome` |
+| `amparo_legal` | `AmparoLegal \| None` | `amparoLegal` |
+| `fontes_orcamentarias` | `list[FonteOrcamentaria]` | `fontesOrcamentarias` |
+| `emenda_parlamentar` | `bool \| None` | `emendaParlamentar` |
+| `justificativa_presencial` | `str \| None` | `justificativaPresencial` |
+| `link_sistema_origem` | `str \| None` | `linkSistemaOrigem` |
+| `link_processo_eletronico` | `str \| None` | `linkProcessoEletronico` |
+| `orcamento_sigiloso_codigo` | `int \| None` | `orcamentoSigilosoCodigo` |
+| `orcamento_sigiloso_descricao` | `str \| None` | `orcamentoSigilosoDescricao` |
+| `existe_resultado` | `bool \| None` | `existeResultado` |
+| `usuario_nome` | `str \| None` | `usuarioNome` |
+
+`situacaoCompraId` é descrito como texto enumerado na OpenAPI, mas também é
+retornado como número pela API de produção. O modelo o normaliza para `int`.
+
+### AmparoLegal
+
+| Campo | Tipo | Origem na API |
+|-------|------|---------------|
+| `codigo` | `int \| None` | `codigo` |
+| `nome` | `str \| None` | `nome` |
+| `descricao` | `str \| None` | `descricao` |
+
+### FonteOrcamentaria
+
+| Campo | Tipo | Origem na API |
+|-------|------|---------------|
+| `codigo` | `int \| None` | `codigo` |
+| `nome` | `str \| None` | `nome` |
+| `descricao` | `str \| None` | `descricao` |
+| `data_inclusao` | `datetime \| None` | `dataInclusao` |
 
 ## Ata
 

@@ -95,6 +95,27 @@ class UnidadeOrgao(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class AmparoLegal(BaseModel):
+    """Fundamento legal associado a uma contratação."""
+
+    codigo: int | None = None
+    nome: str | None = None
+    descricao: str | None = None
+
+    model_config = {"populate_by_name": True}
+
+
+class FonteOrcamentaria(BaseModel):
+    """Fonte orçamentária informada para uma contratação."""
+
+    codigo: int | None = None
+    nome: str | None = None
+    descricao: str | None = None
+    data_inclusao: datetime | None = Field(default=None, alias="dataInclusao")
+
+    model_config = {"populate_by_name": True}
+
+
 # --------------------------------------------------------------------------- #
 #  Contrato/Empenho — RecuperarContratoDTO
 # --------------------------------------------------------------------------- #
@@ -203,7 +224,15 @@ class Contratacao(BaseModel):
     )
     numero_controle_pncp: str | None = Field(default=None, alias="numeroControlePNCP")
 
-    # Órgão (extraídos de orgaoEntidade / unidadeOrgao via validator)
+    # Objetos de órgão e unidade retornados pela API
+    orgao_entidade: OrgaoEntidade | None = Field(default=None, alias="orgaoEntidade")
+    unidade_orgao: UnidadeOrgao | None = Field(default=None, alias="unidadeOrgao")
+    orgao_sub_rogado: OrgaoEntidade | None = Field(default=None, alias="orgaoSubRogado")
+    unidade_sub_rogada: UnidadeOrgao | None = Field(
+        default=None, alias="unidadeSubRogada"
+    )
+
+    # Atalhos compatíveis extraídos de orgaoEntidade / unidadeOrgao
     orgao_cnpj: str | None = None
     orgao_nome: str | None = None
     orgao_uf: str | None = None
@@ -212,13 +241,28 @@ class Contratacao(BaseModel):
     # Modalidade
     modalidade_id: int | None = Field(default=None, alias="modalidadeId")
     modalidade_nome: str | None = Field(default=None, alias="modalidadeNome")
+    modo_disputa_id: int | None = Field(default=None, alias="modoDisputaId")
+    modo_disputa_nome: str | None = Field(default=None, alias="modoDisputaNome")
+    tipo_instrumento_convocatorio_codigo: int | None = Field(
+        default=None, alias="tipoInstrumentoConvocatorioCodigo"
+    )
+    tipo_instrumento_convocatorio_nome: str | None = Field(
+        default=None, alias="tipoInstrumentoConvocatorioNome"
+    )
+    situacao_compra_id: int | None = Field(default=None, alias="situacaoCompraId")
+    situacao_compra_nome: str | None = Field(default=None, alias="situacaoCompraNome")
 
     # Datas
+    data_inclusao: datetime | None = Field(default=None, alias="dataInclusao")
     data_publicacao_pncp: datetime | None = Field(
         default=None, alias="dataPublicacaoPncp"
     )
+    data_atualizacao: datetime | None = Field(default=None, alias="dataAtualizacao")
     data_abertura_proposta: datetime | None = Field(
         default=None, alias="dataAberturaProposta"
+    )
+    data_encerramento_proposta: datetime | None = Field(
+        default=None, alias="dataEncerramentoProposta"
     )
     data_atualizacao_global: datetime | None = Field(
         default=None, alias="dataAtualizacaoGlobal"
@@ -232,6 +276,30 @@ class Contratacao(BaseModel):
 
     # SRP
     srp: bool | None = None
+
+    # Fundamento, orçamento e origem
+    amparo_legal: AmparoLegal | None = Field(default=None, alias="amparoLegal")
+    fontes_orcamentarias: list[FonteOrcamentaria] = Field(
+        default_factory=list, alias="fontesOrcamentarias"
+    )
+    emenda_parlamentar: bool | None = Field(default=None, alias="emendaParlamentar")
+    justificativa_presencial: str | None = Field(
+        default=None, alias="justificativaPresencial"
+    )
+    link_sistema_origem: str | None = Field(default=None, alias="linkSistemaOrigem")
+    link_processo_eletronico: str | None = Field(
+        default=None, alias="linkProcessoEletronico"
+    )
+
+    # Campos adicionais da consulta de uma contratação específica
+    orcamento_sigiloso_codigo: int | None = Field(
+        default=None, alias="orcamentoSigilosoCodigo"
+    )
+    orcamento_sigiloso_descricao: str | None = Field(
+        default=None, alias="orcamentoSigilosoDescricao"
+    )
+    existe_resultado: bool | None = Field(default=None, alias="existeResultado")
+    usuario_nome: str | None = Field(default=None, alias="usuarioNome")
 
     model_config = {"populate_by_name": True, "extra": "ignore"}
 
