@@ -12,6 +12,13 @@
 | `orgao_cnpj` | `str \| None` | `orgaoEntidade.cnpj` |
 | `orgao_nome` | `str \| None` | `orgaoEntidade.razaoSocial` |
 | `orgao_uf` | `str \| None` | `unidadeOrgao.ufSigla` |
+| `orgao_uf_nome` | `str \| None` | `unidadeOrgao.ufNome` |
+| `unidade_nome` | `str \| None` | `unidadeOrgao.nomeUnidade` |
+| `unidade_codigo` | `str \| None` | `unidadeOrgao.codigoUnidade` |
+| `municipio_nome` | `str \| None` | `unidadeOrgao.municipioNome` |
+| `codigo_ibge` | `str \| None` | `unidadeOrgao.codigoIbge` |
+| `orgao_poder_id` | `str \| None` | `orgaoEntidade.poderId` |
+| `orgao_esfera_id` | `str \| None` | `orgaoEntidade.esferaId` |
 | `fornecedor_nome` | `str \| None` | `nomeRazaoSocialFornecedor` |
 | `ni_fornecedor` | `str \| None` | `niFornecedor` |
 | `valor_inicial` | `float \| None` | `valorInicial` |
@@ -37,6 +44,13 @@
 | `orgao_cnpj` | `str \| None` | `orgaoEntidade.cnpj` |
 | `orgao_nome` | `str \| None` | `orgaoEntidade.razaoSocial` |
 | `orgao_uf` | `str \| None` | `unidadeOrgao.ufSigla` |
+| `orgao_uf_nome` | `str \| None` | `unidadeOrgao.ufNome` |
+| `unidade_nome` | `str \| None` | `unidadeOrgao.nomeUnidade` |
+| `unidade_codigo` | `str \| None` | `unidadeOrgao.codigoUnidade` |
+| `municipio_nome` | `str \| None` | `unidadeOrgao.municipioNome` |
+| `codigo_ibge` | `str \| None` | `unidadeOrgao.codigoIbge` |
+| `orgao_poder_id` | `str \| None` | `orgaoEntidade.poderId` |
+| `orgao_esfera_id` | `str \| None` | `orgaoEntidade.esferaId` |
 | `modalidade_nome` | `str \| None` | `modalidadeNome` |
 | `data_publicacao_pncp` | `datetime \| None` | `dataPublicacaoPncp` |
 | `data_abertura_proposta` | `datetime \| None` | `dataAberturaProposta` |
@@ -63,8 +77,9 @@
 | `numero_controle_pncp_ata` | `str \| None` | `numeroControlePncpAta` |
 | `numero_controle_pncp_compra` | `str \| None` | `numeroControlePncpCompra` |
 | `situacao` | `str \| None` | `situacao` |
-| `unidade_nome` | `str \| None` | — |
-| `orgao_uf` | `str \| None` | — |
+| `unidade_nome` | `str \| None` | `nomeUnidadeOrgao` |
+| `unidade_codigo` | `str \| None` | `codigoUnidadeOrgao` |
+| `orgao_uf` | `str \| None` | — (o endpoint de atas não devolve UF) |
 | `data_atualizacao_global` | `datetime \| None` | `dataAtualizacaoGlobal` |
 
 ## SearchResult

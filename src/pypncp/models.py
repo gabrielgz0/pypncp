@@ -95,6 +95,31 @@ class UnidadeOrgao(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+def _achatar_orgao(data: dict[str, Any]) -> dict[str, Any]:
+    """Sobe para o nível superior o que a API aninha.
+
+    ``orgaoEntidade`` e ``unidadeOrgao`` chegam como objetos aninhados em
+    ``RecuperarCompraPublicacaoDTO`` e ``RecuperarContratoDTO``. Este helper
+    é compartilhado pelos dois modelos para que os campos achatados não
+    divirjam entre eles.
+    """
+    if (orgao := data.get("orgaoEntidade")) and isinstance(orgao, dict):
+        data.setdefault("orgao_cnpj", orgao.get("cnpj"))
+        data.setdefault("orgao_nome", orgao.get("razaoSocial"))
+        data.setdefault("orgao_poder_id", orgao.get("poderId"))
+        data.setdefault("orgao_esfera_id", orgao.get("esferaId"))
+
+    if (unidade := data.get("unidadeOrgao")) and isinstance(unidade, dict):
+        data.setdefault("orgao_uf", unidade.get("ufSigla"))
+        data.setdefault("orgao_uf_nome", unidade.get("ufNome"))
+        data.setdefault("unidade_nome", unidade.get("nomeUnidade"))
+        data.setdefault("unidade_codigo", unidade.get("codigoUnidade"))
+        data.setdefault("municipio_nome", unidade.get("municipioNome"))
+        data.setdefault("codigo_ibge", unidade.get("codigoIbge"))
+
+    return data
+
+
 # --------------------------------------------------------------------------- #
 #  Contrato/Empenho — RecuperarContratoDTO
 # --------------------------------------------------------------------------- #
@@ -146,8 +171,14 @@ class Contrato(BaseModel):
     # Relacionamentos (extraídos de orgaoEntidade / unidadeOrgao via validator)
     orgao_cnpj: str | None = None
     orgao_nome: str | None = None
+    orgao_poder_id: str | None = None
+    orgao_esfera_id: str | None = None
     orgao_uf: str | None = None
+    orgao_uf_nome: str | None = None
     unidade_nome: str | None = None
+    unidade_codigo: str | None = None
+    municipio_nome: str | None = None
+    codigo_ibge: str | None = None
 
     # Número de controle PNCP
     numero_controle_pncp: str | None = Field(default=None, alias="numeroControlePNCP")
@@ -161,16 +192,7 @@ class Contrato(BaseModel):
         superior, já que a API devolve esses dados aninhados."""
         if not isinstance(data, dict):
             return data
-
-        if (orgao := data.get("orgaoEntidade")) and isinstance(orgao, dict):
-            data.setdefault("orgao_cnpj", orgao.get("cnpj"))
-            data.setdefault("orgao_nome", orgao.get("razaoSocial"))
-
-        if (unidade := data.get("unidadeOrgao")) and isinstance(unidade, dict):
-            data.setdefault("orgao_uf", unidade.get("ufSigla"))
-            data.setdefault("unidade_nome", unidade.get("nomeUnidade"))
-
-        return data
+        return _achatar_orgao(data)
 
     def __repr__(self) -> str:
         return (
@@ -206,8 +228,14 @@ class Contratacao(BaseModel):
     # Órgão (extraídos de orgaoEntidade / unidadeOrgao via validator)
     orgao_cnpj: str | None = None
     orgao_nome: str | None = None
+    orgao_poder_id: str | None = None
+    orgao_esfera_id: str | None = None
     orgao_uf: str | None = None
+    orgao_uf_nome: str | None = None
     unidade_nome: str | None = None
+    unidade_codigo: str | None = None
+    municipio_nome: str | None = None
+    codigo_ibge: str | None = None
 
     # Modalidade
     modalidade_id: int | None = Field(default=None, alias="modalidadeId")
@@ -242,16 +270,7 @@ class Contratacao(BaseModel):
         superior."""
         if not isinstance(data, dict):
             return data
-
-        if (orgao := data.get("orgaoEntidade")) and isinstance(orgao, dict):
-            data.setdefault("orgao_cnpj", orgao.get("cnpj"))
-            data.setdefault("orgao_nome", orgao.get("razaoSocial"))
-
-        if (unidade := data.get("unidadeOrgao")) and isinstance(unidade, dict):
-            data.setdefault("orgao_uf", unidade.get("ufSigla"))
-            data.setdefault("unidade_nome", unidade.get("nomeUnidade"))
-
-        return data
+        return _achatar_orgao(data)
 
     def __repr__(self) -> str:
         return (
@@ -282,11 +301,14 @@ class Ata(BaseModel):
     cancelado: bool | None = None
     possibilidade_adesao: bool | None = Field(default=None, alias="possibilidadeAdesao")
 
-    # Órgão (já vem em campo plano no JSON: cnpjOrgao, nomeOrgao)
+    # Órgão — neste endpoint tudo vem plano, com nomes próprios.
     orgao_cnpj: str | None = Field(default=None, alias="cnpjOrgao")
     orgao_nome: str | None = Field(default=None, alias="nomeOrgao")
+    unidade_nome: str | None = Field(default=None, alias="nomeUnidadeOrgao")
+    unidade_codigo: str | None = Field(default=None, alias="codigoUnidadeOrgao")
+    # AtaRegistroPrecoPeriodoDTO não traz UF nem município: o campo existe
+    # por compatibilidade e continua ``None`` neste endpoint.
     orgao_uf: str | None = None
-    unidade_nome: str | None = None
 
     # Datas
     data_assinatura: datetime | None = Field(default=None, alias="dataAssinatura")

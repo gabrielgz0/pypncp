@@ -85,6 +85,35 @@ class TestContrato:
         assert c.orgao_uf == "DF"
         assert c.unidade_nome == "Unidade Central"
 
+    def test_nested_orgao_completo(self):
+        """Preserva localização e classificação que a API devolve aninhadas."""
+        c = Contrato(
+            anoContrato=2024,
+            sequencialContrato=1,
+            numeroContratoEmpenho="001/2024",
+            objetoContrato="X",
+            orgaoEntidade={
+                "cnpj": "01612441000107",
+                "razaoSocial": "MUNICIPIO DE BELA VISTA DO CAROBA",
+                "poderId": "N",
+                "esferaId": "M",
+            },
+            unidadeOrgao={
+                "ufSigla": "PR",
+                "ufNome": "Paraná",
+                "codigoUnidade": "1",
+                "nomeUnidade": "Prefeitura Municipal de Bela Vista da Caroba",
+                "municipioNome": "Bela Vista da Caroba",
+                "codigoIbge": "4102752",
+            },
+        )
+        assert c.municipio_nome == "Bela Vista da Caroba"
+        assert c.codigo_ibge == "4102752"
+        assert c.orgao_uf_nome == "Paraná"
+        assert c.unidade_codigo == "1"
+        assert c.orgao_poder_id == "N"
+        assert c.orgao_esfera_id == "M"
+
     def test_repr(self):
         c = Contrato(
             anoContrato=2024,
@@ -137,6 +166,49 @@ class TestContratacao:
         assert c.orgao_nome == "MGI"
         assert c.orgao_uf == "DF"
 
+    def test_nested_orgao_completo(self):
+        """Payload real de /contratacoes/publicacao, com unidadeOrgao inteira."""
+        c = Contratacao(
+            anoCompra=2026,
+            sequencialCompra=131,
+            numeroCompra="131",
+            objetoCompra="Aquisição de medicamentos",
+            orgaoEntidade={
+                "cnpj": "01612441000107",
+                "razaoSocial": "MUNICIPIO DE BELA VISTA DO CAROBA",
+                "poderId": "N",
+                "esferaId": "M",
+            },
+            unidadeOrgao={
+                "ufSigla": "PR",
+                "ufNome": "Paraná",
+                "codigoUnidade": "1",
+                "nomeUnidade": "Prefeitura Municipal de Bela Vista da Caroba",
+                "municipioNome": "Bela Vista da Caroba",
+                "codigoIbge": "4102752",
+            },
+        )
+        assert c.orgao_uf == "PR"
+        assert c.orgao_uf_nome == "Paraná"
+        assert c.municipio_nome == "Bela Vista da Caroba"
+        assert c.codigo_ibge == "4102752"
+        assert c.unidade_codigo == "1"
+        assert c.orgao_poder_id == "N"
+        assert c.orgao_esfera_id == "M"
+
+    def test_campos_de_localizacao_ausentes_ficam_none(self):
+        """Nem todo payload traz unidadeOrgao completa."""
+        c = Contratacao(
+            anoCompra=2024,
+            sequencialCompra=1,
+            numeroCompra="1",
+            objetoCompra="X",
+            unidadeOrgao={"nomeUnidade": "Unidade Sem Localização"},
+        )
+        assert c.unidade_nome == "Unidade Sem Localização"
+        assert c.municipio_nome is None
+        assert c.codigo_ibge is None
+
     def test_repr(self):
         c = Contratacao(
             anoCompra=2024,
@@ -158,6 +230,22 @@ class TestAta:
         )
         assert a.numero_ata_registro_preco == "001/2024"
         assert a.objeto_contratacao == "Objeto da ata"
+
+    def test_unidade_plana(self):
+        """AtaRegistroPrecoPeriodoDTO traz a unidade em campos planos.
+
+        Antes deste alias, ``unidade_nome`` ficava sempre ``None`` mesmo
+        com o dado presente no payload.
+        """
+        a = Ata(
+            numeroAtaRegistroPreco="001/2024",
+            anoAta=2024,
+            objetoContratacao="X",
+            nomeUnidadeOrgao="Secretaria de Saúde",
+            codigoUnidadeOrgao="12345",
+        )
+        assert a.unidade_nome == "Secretaria de Saúde"
+        assert a.unidade_codigo == "12345"
 
     def test_cancelado_default(self):
         a = Ata(
